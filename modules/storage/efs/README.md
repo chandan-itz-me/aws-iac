@@ -3,7 +3,9 @@
 Creates an encrypted EFS file system with mount targets, access points and lifecycle
 transitions to Infrequent Access or Archive storage. An optional module-managed security
 group opens NFS (TCP 2049) to the supplied source security groups and CIDR blocks, and a
-file system policy denying non-TLS access is attached by default.
+file system policy denying non-TLS access is attached by default. The security group has
+no egress rule by default, since mount targets only ever respond to inbound NFS requests;
+set `egress_cidr_blocks` explicitly if outbound rules are required.
 
 ## Usage
 

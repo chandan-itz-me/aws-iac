@@ -28,6 +28,11 @@ output "cluster_status" {
   value       = aws_eks_cluster.this.status
 }
 
+output "encryption_kms_key_arn" {
+  description = "ARN of the KMS key used for secrets envelope encryption, whether supplied or module-created."
+  value       = local.encryption_kms_key_arn
+}
+
 output "certificate_authority_data" {
   description = "Base64 encoded certificate data required to communicate with the cluster."
   value       = try(aws_eks_cluster.this.certificate_authority[0].data, null)

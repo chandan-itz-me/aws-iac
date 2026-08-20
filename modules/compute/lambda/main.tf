@@ -3,6 +3,9 @@ data "aws_partition" "current" {}
 locals {
   is_image = var.package_type == "Image"
 
+  # length()/!= on a sensitive map still carries the sensitive mark, which breaks dynamic for_each.
+  has_environment_variables = nonsensitive(length(var.environment_variables) > 0)
+
   role_arn  = var.create_role ? aws_iam_role.this[0].arn : var.role_arn
   role_name = var.create_role ? aws_iam_role.this[0].name : null
 
@@ -94,7 +97,7 @@ resource "aws_lambda_function" "this" {
   }
 
   dynamic "environment" {
-    for_each = length(var.environment_variables) > 0 ? [1] : []
+    for_each = local.has_environment_variables ? [1] : []
 
     content {
       variables = var.environment_variables

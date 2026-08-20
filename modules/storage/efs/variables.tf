@@ -103,9 +103,9 @@ variable "allowed_security_group_ids" {
 }
 
 variable "egress_cidr_blocks" {
-  description = "CIDR blocks the module-created security group may send traffic to."
+  description = "CIDR blocks the module-created security group may send traffic to. Empty by default because EFS mount targets only respond to inbound NFS requests and never need to initiate outbound traffic."
   type        = list(string)
-  default     = ["0.0.0.0/0"]
+  default     = []
 }
 
 variable "security_group_ids" {

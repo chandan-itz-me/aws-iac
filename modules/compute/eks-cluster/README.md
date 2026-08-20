@@ -3,7 +3,11 @@
 Creates an EKS control plane with private-only API access by default, optional cluster
 and node IAM roles, access entries, managed add-ons, managed node groups and Fargate
 profiles. Control plane logs go to a module-managed log group and an IAM OIDC provider
-can be created for IRSA. VPC, subnets and KMS keys are supplied by other modules.
+can be created for IRSA. Secrets envelope encryption is on by default; the module creates
+its own KMS key when `encryption_kms_key_arn` is not supplied. The control plane security
+group's outbound rule targets `egress_cidr_blocks` (default `0.0.0.0/0`, since the control
+plane must reach AWS API endpoints with non-fixed IP ranges); narrow it or use VPC
+endpoints where feasible. VPC and subnets are supplied by other modules.
 
 ## Usage
 

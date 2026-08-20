@@ -4,7 +4,8 @@ Creates an application or network load balancer together with its target groups,
 listeners, listener rules and optional extra certificates. Listener default actions
 support forward, weighted forward, redirect, fixed response and Cognito/OIDC
 authentication. Deletion protection, invalid header dropping and a TLS 1.2+ SSL
-policy are enabled by default.
+policy are enabled by default. `internal` defaults to `true`; set it to `false`
+explicitly to expose the load balancer to the internet.
 
 ## Usage
 
@@ -14,6 +15,7 @@ module "alb" {
 
   name               = "prod-public"
   load_balancer_type = "application"
+  internal           = false
   vpc_id             = module.vpc.vpc_id
   subnet_ids         = module.vpc.public_subnet_ids
   security_group_ids = [aws_security_group.alb.id]

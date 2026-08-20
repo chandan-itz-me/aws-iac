@@ -6,6 +6,9 @@ locals {
 
   fargate_role_arn = var.create_fargate_pod_execution_role ? aws_iam_role.fargate[0].arn : var.fargate_pod_execution_role_arn
 
+  create_encryption_kms_key = var.enable_secrets_encryption && var.encryption_kms_key_arn == null && var.create_encryption_kms_key
+  encryption_kms_key_arn    = var.enable_secrets_encryption ? coalesce(var.encryption_kms_key_arn, try(aws_kms_key.encryption[0].arn, null)) : null
+
   security_group_ids = concat(
     var.create_security_group ? [aws_security_group.this[0].id] : [],
     var.security_group_ids,
@@ -74,13 +77,32 @@ resource "aws_security_group" "this" {
 resource "aws_security_group_rule" "egress" {
   count = var.create_security_group ? 1 : 0
 
+  # trivy:ignore:AWS-0104 -- the control plane must reach AWS API endpoints (ECR, S3, STS, EC2) whose
+  # IP ranges are not fixed; restrict via egress_cidr_blocks or VPC endpoints where feasible.
   type              = "egress"
   security_group_id = aws_security_group.this[0].id
-  description       = "Allow all outbound traffic from the control plane."
+  description       = "Outbound traffic from the control plane."
   from_port         = 0
   to_port           = 0
   protocol          = "-1"
-  cidr_blocks       = ["0.0.0.0/0"]
+  cidr_blocks       = var.egress_cidr_blocks
+}
+
+resource "aws_kms_key" "encryption" {
+  count = local.create_encryption_kms_key ? 1 : 0
+
+  description             = "Envelope encryption key for EKS cluster ${var.name} secrets."
+  enable_key_rotation     = true
+  deletion_window_in_days = 30
+
+  tags = merge(var.tags, { Name = "${var.name}-eks-secrets" })
+}
+
+resource "aws_kms_alias" "encryption" {
+  count = local.create_encryption_kms_key ? 1 : 0
+
+  name          = "alias/${var.name}-eks-secrets"
+  target_key_id = aws_kms_key.encryption[0].key_id
 }
 
 resource "aws_cloudwatch_log_group" "this" {
@@ -113,11 +135,11 @@ resource "aws_eks_cluster" "this" {
   }
 
   dynamic "encryption_config" {
-    for_each = var.encryption_kms_key_arn != null ? [1] : []
+    for_each = local.encryption_kms_key_arn != null ? [1] : []
 
     content {
       provider {
-        key_arn = var.encryption_kms_key_arn
+        key_arn = local.encryption_kms_key_arn
       }
       resources = var.encryption_resources
     }

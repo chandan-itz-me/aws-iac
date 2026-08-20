@@ -32,6 +32,12 @@ variable "security_group_ids" {
   default     = []
 }
 
+variable "egress_cidr_blocks" {
+  description = "CIDR blocks the module-created control plane security group may send traffic to. The control plane needs outbound access to AWS API endpoints with non-fixed IP ranges; narrow this or use VPC endpoints where feasible."
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
+}
+
 variable "endpoint_private_access" {
   description = "Whether the Kubernetes API server endpoint is reachable from within the VPC."
   type        = bool
@@ -62,9 +68,21 @@ variable "enabled_cluster_log_types" {
 }
 
 variable "encryption_kms_key_arn" {
-  description = "ARN of a KMS key used to envelope-encrypt Kubernetes resources. Encryption is disabled when null."
+  description = "ARN of an existing KMS key used to envelope-encrypt Kubernetes resources. When null and create_encryption_kms_key is true, the module creates one."
   type        = string
   default     = null
+}
+
+variable "enable_secrets_encryption" {
+  description = "Whether Kubernetes secrets are envelope-encrypted with KMS. Set to false only for an explicit, informed exception."
+  type        = bool
+  default     = true
+}
+
+variable "create_encryption_kms_key" {
+  description = "Whether to create a KMS key for envelope encryption when encryption_kms_key_arn is not supplied."
+  type        = bool
+  default     = true
 }
 
 variable "encryption_resources" {

@@ -15,9 +15,9 @@ variable "load_balancer_type" {
 }
 
 variable "internal" {
-  description = "Whether the load balancer is internal (no public IP addresses)."
+  description = "Whether the load balancer is internal (no public IP addresses). Set to false explicitly to expose it to the internet."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "vpc_id" {
