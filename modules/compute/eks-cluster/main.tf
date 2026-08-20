@@ -74,8 +74,8 @@ resource "aws_security_group" "this" {
   tags = merge(var.tags, { Name = "${var.name}-cluster" })
 }
 
-# trivy:ignore:AWS-0104 -- the control plane must reach AWS API endpoints (ECR, S3, STS, EC2)
-# Whose IP ranges are not fixed; restrict via egress_cidr_blocks or VPC endpoints where feasible.
+# The control plane must reach AWS API endpoints (ECR, S3, STS, EC2) whose IP ranges are not
+# fixed; restrict via egress_cidr_blocks or VPC endpoints where feasible. See .trivyignore (AWS-0104).
 resource "aws_security_group_rule" "egress" {
   count = var.create_security_group ? 1 : 0
 

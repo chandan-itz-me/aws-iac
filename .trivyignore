@@ -1,0 +1,5 @@
+# AWS-0104: EKS control plane egress security group rule (modules/compute/eks-cluster/main.tf).
+# The control plane must reach AWS API endpoints (ECR, S3, STS, EC2) whose IP ranges are not fixed
+# The default CIDR is configurable via egress_cidr_blocks; narrow it or use VPC
+# endpoints where feasible.
+AWS-0104
